@@ -27,9 +27,10 @@
 
 ---
 
-Fabric gives customers OpenAI- and Anthropic-compatible APIs on GPUs you run anywhere —
-AKS node pools, k3s on cloud VMs, or on-prem machines — and handles tenant isolation,
-routing, limits, metering and rollout for you. Inference never passes through the control
+Fabric gives customers OpenAI- and Anthropic-compatible APIs on accelerators you run
+anywhere — NVIDIA GPUs, Google Cloud TPUs and AWS Trainium/Inferentia, on AKS node pools,
+k3s on cloud VMs, EKS, or on-prem machines — and handles tenant isolation, routing, limits,
+metering and rollout for you. Inference never passes through the control
 plane, so serving keeps working when the control plane does not.
 
 ## Highlights
@@ -46,7 +47,9 @@ plane, so serving keeps working when the control plane does not.
 - **Model cascade** — answer with the smallest model, escalate only when a cheap check fails
 
 **Run it anywhere, serve it from one URL**
-- **Stamps** — any Kubernetes cluster with GPUs enrolls with a single-use token and connects outbound only
+- **Multi-cloud, multi-cluster, multi-silicon** — stamps on Azure, Google Cloud, AWS and on-prem serve side by side behind one URL
+- **Stamps** — any Kubernetes cluster with accelerators enrolls with a single-use token and connects outbound only
+- **One accelerator abstraction** — NVIDIA GPUs (T4, A10, RTX PRO 6000), Google Cloud TPU (v4, v5e, v5p, v6e) and AWS Inferentia2/Trainium (trn1, trn2) through vLLM, each with its own placement class; see [Cloud TPU](docs/tpu.md) and [AWS Neuron](docs/neuron.md)
 - **Edge gateway** — one inference URL across every stamp, with failover, run affinity, and serving through a control-plane outage
 - **Declarative deployments** — capacity-aware placement, zero-downtime rollouts, and hardware-aware model-host settings
 
@@ -79,7 +82,7 @@ flowchart LR
         db[("PostgreSQL<br/><small>row-level security</small>")]
         console["Console"]
     end
-    subgraph stamps["GPU stamps — AKS, Google Cloud, VMs"]
+    subgraph stamps["Accelerator stamps — AKS, Google Cloud, AWS, VMs<br/><small>NVIDIA GPU · Cloud TPU · Trainium/Inferentia</small>"]
         gw["Stamp gateway<br/><small>limits · agents · tools</small>"] --> host["vLLM model host<br/><small>Fabric kernel</small>"]
         agent["Agent · Operator"] -.creates.-> host
     end
@@ -182,7 +185,10 @@ loops. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Project status
 
 The platform runs in production on NVIDIA T4 GPUs, with A10 and RTX PRO 6000 stamps being
-added. GPU node provisioning and DNS remain outside Fabric. Hosted tools, the edge gateway and
+added. A Cloud TPU v6e-1 stamp and an AWS Trainium stamp have each served end to end, and
+client-side sweeps through the edge across four silicon types (T4, RTX PRO 6000, TPU v6e-1,
+Trainium) completed every request; details are in the
+[technical paper](paper/arxiv/). Accelerator node provisioning and DNS remain outside Fabric. Hosted tools, the edge gateway and
 the agent features are new and validated with automated tests and local end-to-end demos; the
 kernel is measured at the operation level only. Measured numbers, and what they do not claim,
 are in [Measured results](docs/measured-results.md); planned work is in the
