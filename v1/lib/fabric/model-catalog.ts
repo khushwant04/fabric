@@ -73,9 +73,11 @@ export const modelCatalog: readonly CatalogModel[] = [
     modelRef: "Qwen/Qwen3.6-35B-A3B-FP8",
     modelAlias: "qwen3.6-35b",
     size: "35B · 3B active",
-    gpuClass: "rtx-pro-6000",
+    // The class is a floor: 37.5 GB of FP8 weights plus a 64K KV cache fit an 80 GB H100,
+    // and an RTX PRO 6000 (96 GB, Blackwell) satisfies the class too.
+    gpuClass: "h100",
     gpuCount: 1,
-    gpu: "RTX PRO 6000 · 96 GB",
+    gpu: "H100 80 GB or RTX PRO 6000 96 GB",
     precision: "fp8",
     contextLength: 65536,
     maxNumSeqs: 16,
