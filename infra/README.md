@@ -53,5 +53,6 @@ Then follow the same three steps as above (DNS, SSH, **Enroll stamp**).
 - The project needs H100 quota in the chosen region (`PREEMPTIBLE_NVIDIA_H100_GPUS` for Spot).
   The default zone is `asia-southeast1-b`; pick another zone that offers `a3-highgpu` machines
   if it has no capacity.
-- The catalog's **Qwen3.6 35B-A3B (FP8)** asks for an `h100`-class GPU, so it places on this
-  stamp: 37.5 GB of FP8 weights plus the KV cache fit in 80 GB.
+- The catalog's **Qwen3.6 35B-A3B (FP8) on H100** asks for an `h100`-class GPU, so it places on
+  this stamp: 37.5 GB of FP8 weights plus the KV cache fit in 80 GB. Its API name is
+  `qwen3.6-35b-h100`, separate from the RTX PRO 6000 entry's `qwen3.6-35b`.
